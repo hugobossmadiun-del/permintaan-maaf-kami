@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Gift for You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Satisfy&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #0a192f;
+            --blue-light: #4cc9f0;
+            --blue-mid: #4361ee;
+            --gold: #f77f00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1a365d 0%, var(--bg-dark) 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Efek Partikel Bintang Kelap-Kelip --- */
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: blink 2s infinite ease-in-out;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* --- Kontainer Utama --- */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        /* --- Model Kado (Gift Box) --- */
+        .gift-box {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            cursor: pointer;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .gift-box:hover {
+            transform: scale(1.05) rotate(3deg);
+        }
+
+        /* Badan Kado */
+        .box-body {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 130px;
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+        }
+
+        /* Tutup Kado */
+        .box-lid {
+            position: absolute;
+            top: 15px;
+            width: 170px;
+            left: -5px;
+            height: 30px;
+            background: #90e0ef;
+            border-radius: 6px;
+            z-index: 2;
+            transition: 0.5s ease;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Pita Emas */
+        .ribbon-v, .ribbon-h {
+            position: absolute;
+            background: linear-gradient(to right, #ffd700, #ffa500);
+        }
+        .box-body .ribbon-v { width: 30px; height: 100%; left: 65px; }
+        .box-lid .ribbon-v { width: 30px; height: 100%; left: 70px; }
+        .box-lid .ribbon-h { width: 100%; height: 10px; top: 10px; }
+
+        /* Simpul Pita Atas */
+        .box-bow {
+            position: absolute;
+            top: -15px;
+            left: 55px;
+            width: 50px;
+            height: 30px;
+            z-index: 3;
+            transition: 0.5s ease;
+        }
+        .box-bow::before, .box-bow::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 8px solid #ffa500;
+            border-radius: 50%;
+        }
+        .box-bow::before { left: -10px; transform: rotate(-30deg); }
+        .box-bow::after { right: -10px; transform: rotate(30deg); }
+
+        /* --- Animasi Kado Terbuka --- */
+        .gift-box.opened .box-lid {
+            transform: translateY(-80px) rotate(-15deg);
+            opacity: 0;
+        }
+        .gift-box.opened .box-bow {
+            transform: translateY(-90px) rotate(15deg);
+            opacity: 0;
+        }
+        .gift-box.opened {
+            transform: scale(0);
+            pointer-events: none;
+        }
+
+        /* --- Kartu Surat (Glassmorphism) --- */
+        .card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 35px 25px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3);
+            transform: scale(0);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: absolute;
+        }
+
+        .card.show {
+            position: relative;
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .card h2 {
+            font-family: 'Satisfy', cursive;
+            color: var(--blue-light);
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            color: #e2e8f0;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* --- Tombol Aksi --- */
+        .btn-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            min-height: 120px;
+            width: 100%;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, var(--blue-light), var(--blue-mid));
+            color: white;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+            z-index: 10;
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.6);
+        }
+
+        .btn-no {
+            background: #ef4444;
+            color: white;
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+            z-index: 99;
+            touch-action: manipulation;
+            transition: all 0.15s ease-out;
+        }
+
+        /* Hint Teks */
+        .hint {
+            color: #94a3b8;
+            margin-top: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            animation: float 2s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            z-index: 100;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars" id="starContainer"></div>
+
+    <div class="main-container">
+        <div class="gift-box" id="giftBox" onclick="openGift()">
+            <div class="box-bow"></div>
+            <div class="box-lid">
+                <div class="ribbon-v"></div>
+                <div class="ribbon-h"></div>
+            </div>
+            <div class="box-body">
+                <div class="ribbon-v"></div>
+            </div>
+        </div>
+        <div class="hint" id="hintText">Ketuk kado misterius ini... 🎁</div>
+
+        <div class="card" id="msgCard">
+            <h2>Dear Salsa...</h2>
+            
+            <p id="textPesan">
+                "Halo Salsa , maafin kami ya membuat marah kemarin kami tidak ada maksud untuk foto atau video , kami janji tidak akan ada foto atau video soal kemarin, kalau sampai ada kami siap tanggung jawab ,, maafin yaa"
+            </p>
+            <div class="btn-container" id="containerTombol">
+                <button class="btn btn-yes" onclick="celebrate()">Iya, dimaafkan ✨</button>
+                <button class="btn btn-no" id="noBtn" onmouseover="moveButton()" onclick="moveButton()">BODO AMAT!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generator Bintang Latar Belakang
+        const starContainer = document.getElementById('starContainer');
+        for (let i = 0; i < 40; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = star.style.height = Math.random() * 3 + 1 + 'px';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 2 + 's';
+            starContainer.appendChild(star);
+        }
+
+        // Fungsi Membuka Kado
+        function openGift() {
+            const giftBox = document.getElementById('giftBox');
+            const hintText = document.getElementById('hintText');
+            const msgCard = document.getElementById('msgCard');
+
+            giftBox.classList.add('opened');
+            hintText.style.display = 'none';
+            
+            setTimeout(() => {
+                giftBox.style.display = 'none';
+                msgCard.classList.add('show');
+            }, 500);
+        }
+
+        // Aturan Tombol Berlari (Maksimal 10 Kali)
+        let clickCount = 0;
+        const maxAttempts = 10;
+
+        function moveButton() {
+            const noBtn = document.getElementById('noBtn');
+            const container = document.getElementById('containerTombol');
+            clickCount++;
+
+            if (clickCount <= maxAttempts) {
+                noBtn.style.position = 'absolute';
+                
+                const maxX = container.offsetWidth - noBtn.offsetWidth;
+                const maxY = container.offsetHeight - noBtn.offsetHeight;
+                
+                const randomX = Math.floor(Math.random() * maxX);
+                const randomY = Math.floor(Math.random() * maxY);
+                
+                noBtn.style.left = randomX + 'px';
+                noBtn.style.top = randomY + 'px';
+            } else {
+                noBtn.style.position = 'static';
+                noBtn.style.background = 'linear-gradient(135deg, #4cc9f0, #4361ee)';
+                noBtn.innerText = 'Yaudah iya dimaafin ';
+                noBtn.onmouseover = null; 
+                noBtn.onclick = celebrate;
+            }
+        }
+
+        // Efek Sukses / Dimaafkan & Integrasi WhatsApp
+        function celebrate() {
+            const card = document.getElementById('msgCard');
+            
+            // Mengubah tampilan kartu setelah disetujui
+            card.innerHTML = "<h2>Thank You! </h2><p>Makasih banyak ya udah lapang dada! </p>";
+            createLaserConfetti();
+
+            // --- PENGATURAN WHATSAPP ---
+            setTimeout(() => {
+                // [2] GANTI dengan nomor WhatsApp kamu (Awali dengan kode negara 62, jangan pakai angka 0)
+                const nomorWA = "6281234235202"; 
+                
+                // [3] GANTI teks di bawah ini untuk isi chat otomatis yang akan dia kirim ke kamu
+                const isiChat = "OKE";
+                
+                const urlWhatsApp = `https://wa.me/${+6281234235202}?text=${encodeURIComponent(isiChat)}`;
+                window.location.href = urlWhatsApp;
+            }, 2500); // Jeda waktu 2,5 detik agar dia sempat melihat efek confetti terlebih dahulu
+        }
+
+        // Hujan Glitter Biru & Emas
+        function createLaserConfetti() {
+            const colors = ['#4cc9f0', '#4361ee', '#ffd700', '#ffffff', '#48cae4'];
+            for (let i = 0; i < 70; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                document.body.appendChild(confetti);
+
+                const anim = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translate3d(${Math.random() * 300 - 150}px, ${window.innerHeight}px, 0) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 2000 + 2000,
+                    easing: 'ease-out'
+                });
+
+                anim.onfinish = () => confetti.remove();
+            }
+        }
+    </script>
+</body>
+</html>
